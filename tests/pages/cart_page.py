@@ -1,10 +1,11 @@
-"""Cart review page (served at /checkout)."""
+"""Cart page (served at /checkout), including the sign-in step."""
 import re
 
 import allure
+from playwright.sync_api import Page
 
-from ..utils import parse_money
 from .base_page import BasePage
+from .utils import parse_money
 
 
 class CartPage(BasePage):
@@ -12,8 +13,11 @@ class CartPage(BasePage):
     QUANTITY = "[data-test=product-quantity]"
     LINE_PRICE = "[data-test=line-price]"
     TOTAL = "[data-test=cart-total]"
-    SUB_TOTAL = "[data-test=cart-subtotal]"
     DISCOUNT = "[data-test=cart-discount]"
+    BADGE = "[data-test=cart-quantity]"
+    PROCEED = "[data-test=proceed-1]"
+    LOGIN_EMAIL = "[data-test=email]"
+    LOGIN_SUBMIT = "[data-test=login-submit]"
 
     @allure.step("Open cart")
     def open_cart(self) -> None:
@@ -32,8 +36,8 @@ class CartPage(BasePage):
         return [parse_money(t) for t in self.page.locator(self.LINE_PRICE).all_inner_texts()]
 
     def subtotal(self) -> float:
-        text = self.page.locator(self.SUB_TOTAL).inner_text()
-        match = re.search(r"\$\s*([0-9][0-9,]*(?:\.[0-9]+)?)", text)
+        text = self.page.locator("body").inner_text()
+        match = re.search(r"Subtotal\s*\$\s*([0-9][0-9,]*(?:\.[0-9]+)?)", text)
         if not match:
             raise AssertionError("Subtotal not found on cart page")
         return float(match.group(1).replace(",", ""))
@@ -45,8 +49,27 @@ class CartPage(BasePage):
             return None
         return abs(parse_money(locator.first.inner_text()))
 
+    def total_locator(self):
+        return self.page.locator(self.TOTAL).first
+
     def total(self) -> float:
-        return parse_money(self.page.locator(self.TOTAL).first.inner_text())
+        return parse_money(self.total_locator().inner_text())
 
     def has_rental_item(self) -> bool:
         return "Item for rent" in self.page.locator("body").inner_text()
+
+    def badge(self):
+        return self.page.locator(self.BADGE)
+
+    def badge_count(self) -> int:
+        return int(self.badge().inner_text()) if self.badge().count() else 0
+
+    @allure.step("Proceed to checkout")
+    def proceed_to_checkout(self) -> None:
+        self.page.click(self.PROCEED)
+
+    def sign_in_email_field(self):
+        return self.page.locator(self.LOGIN_EMAIL)
+
+    def sign_in_submit_button(self):
+        return self.page.locator(self.LOGIN_SUBMIT)

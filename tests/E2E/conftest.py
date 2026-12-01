@@ -16,11 +16,11 @@ import allure
 import pytest
 
 from . import config
-from .pages.cart_page import CartPage
-from .pages.home_page import HomePage
-from .pages.login_page import LoginPage
-from .pages.product_detail_page import ProductDetailPage
-from .pages.rentals_page import RentalsPage
+from pages.cart_page import CartPage
+from pages.home_page import HomePage
+from pages.login_page import LoginPage
+from pages.product_detail_page import ProductDetailPage
+from pages.rentals_page import RentalsPage
 
 LOG_FORMAT = "%(asctime)s %(levelname)-8s %(name)s: %(message)s"
 

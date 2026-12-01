@@ -1,8 +1,9 @@
-"""Product detail page, used for both regular and rental products."""
+"""Product detail page, used for regular and rental products."""
 import allure
+from playwright.sync_api import Page
 
-from ..utils import parse_money
 from .base_page import BasePage
+from .utils import parse_money
 
 ADDED_TO_CART = "Product added to shopping cart."
 ADDED_TO_FAVORITES = "Product added to your favorites list."
@@ -15,14 +16,22 @@ class ProductDetailPage(BasePage):
     QUANTITY = "[data-test=quantity]"
     ADD_TO_CART = "[data-test=add-to-cart]"
     ADD_TO_FAVORITES = "[data-test=add-to-favorites]"
+    CATEGORY_BADGE = '[aria-label="category"]'
     RENTAL_SLIDER_POINTER = "span.ngx-slider-pointer-min"
     TOTAL_PRICE = "#total-price"
+
+    @allure.step("Open product detail '{product_id}'")
+    def goto_product(self, product_id: str) -> None:
+        self.open(f"/product/{product_id}")
 
     def product_name(self) -> str:
         return self.page.locator(self.NAME).inner_text().strip()
 
     def unit_price(self) -> float:
         return parse_money(self.page.locator(self.UNIT_PRICE).inner_text())
+
+    def category_badge(self):
+        return self.page.locator(self.CATEGORY_BADGE).first
 
     @allure.step("Set quantity to {quantity}")
     def set_quantity(self, quantity: int) -> None:

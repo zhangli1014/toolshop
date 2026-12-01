@@ -5,7 +5,7 @@ Covers docs/product-e2e-test-cases.md: E2E-FAV-001 and E2E-FAV-002.
 import allure
 import pytest
 
-from .pages.product_detail_page import ADDED_TO_FAVORITES, UNAUTHORIZED_FAVORITE
+from pages.product_detail_page import ADDED_TO_FAVORITES, UNAUTHORIZED_FAVORITE
 
 pytestmark = [pytest.mark.e2e, allure.feature("Product"), allure.story("Favorites flow")]
 

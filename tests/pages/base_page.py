@@ -1,4 +1,4 @@
-"""Base class for page objects."""
+"""Base page object shared by the E2E and UI suites."""
 import logging
 
 import allure

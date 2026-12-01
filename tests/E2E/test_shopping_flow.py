@@ -5,7 +5,7 @@ Covers docs/product-e2e-test-cases.md: E2E-SHOP-001 to E2E-SHOP-004.
 import allure
 import pytest
 
-from .pages.product_detail_page import ProductDetailPage
+from pages.product_detail_page import ProductDetailPage
 from .utils import round_money
 
 pytestmark = [pytest.mark.e2e, allure.feature("Product"), allure.story("Shopping flow")]
@@ -16,7 +16,7 @@ pytestmark = [pytest.mark.e2e, allure.feature("Product"), allure.story("Shopping
 def test_browse_add_to_cart(home, detail, cart):
     home.open()
     home.open_first_product()
-    name = detail.product_nam   e()
+    name = detail.product_name()
     detail.add_to_cart()
 
     cart.open_cart()
