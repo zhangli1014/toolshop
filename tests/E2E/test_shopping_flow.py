@@ -70,7 +70,7 @@ def test_out_of_stock_cannot_be_added(home, detail, cart):
         pytest.skip("No out-of-stock product in the catalog right now")
 
     out_of_stock.first.click()
-    detail.page.wait_for_load_state("networkidle")
+    detail.wait_for_out_of_stock()
     assert not detail.add_to_cart_enabled(), "Add to cart should be disabled for out-of-stock product"
 
     cart.open_cart()

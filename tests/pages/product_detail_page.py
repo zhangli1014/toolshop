@@ -1,10 +1,11 @@
 """Product detail page, used for regular and rental products."""
 import allure
-from playwright.sync_api import Page
+from playwright.sync_api import Page, expect
 
-from .base_page import BasePage
+from .base_page import DEFAULT_TIMEOUT_MS, BasePage
 from .utils import parse_money
 
+OUT_OF_STOCK_LABEL = "Out of stock"
 ADDED_TO_CART = "Product added to shopping cart."
 ADDED_TO_FAVORITES = "Product added to your favorites list."
 UNAUTHORIZED_FAVORITE = "Unauthorized, can not add product to your favorite list."
@@ -46,6 +47,18 @@ class ProductDetailPage(BasePage):
         self.log.info("Clicking Add to cart")
         self.page.click(self.ADD_TO_CART)
         self.expect_message(ADDED_TO_CART)
+
+    @allure.step("Wait for out-of-stock product to render")
+    def wait_for_out_of_stock(self) -> None:
+        """Wait until the detail page shows the out-of-stock label and the add-to-cart button.
+
+        The button is rendered after the product data loads, so reading its state
+        right after ``networkidle`` can see an element that is not rendered yet.
+        """
+        expect(self.page.get_by_text(OUT_OF_STOCK_LABEL, exact=True).first).to_be_visible(
+            timeout=DEFAULT_TIMEOUT_MS
+        )
+        expect(self.page.locator(self.ADD_TO_CART)).to_be_attached(timeout=DEFAULT_TIMEOUT_MS)
 
     def add_to_cart_enabled(self) -> bool:
         return self.page.locator(self.ADD_TO_CART).is_enabled()

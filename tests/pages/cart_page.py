@@ -18,10 +18,24 @@ class CartPage(BasePage):
     PROCEED = "[data-test=proceed-1]"
     LOGIN_EMAIL = "[data-test=email]"
     LOGIN_SUBMIT = "[data-test=login-submit]"
+    # The remove control has no data-test attribute; it is the red button in each row.
+    REMOVE_BUTTON = "tr a.btn-danger"
+    EMPTY_MESSAGE = "The cart is empty. Nothing to display."
 
     @allure.step("Open cart")
     def open_cart(self) -> None:
         self.open("/checkout")
+
+    def item_rows(self):
+        return self.page.locator("tr", has=self.page.locator(self.TITLE))
+
+    def empty_message(self):
+        """The message shown when the cart has no items."""
+        return self.page.get_by_text(self.EMPTY_MESSAGE, exact=True)
+
+    @allure.step("Remove cart item at index {index}")
+    def remove_item(self, index: int) -> None:
+        self.page.locator(self.REMOVE_BUTTON).nth(index).click()
 
     def item_titles(self) -> list[str]:
         return [t.strip() for t in self.page.locator(self.TITLE).all_inner_texts()]
